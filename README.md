@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Online Banking System
 
 Simple MERN Stack Project for OOSE Laboratory.
@@ -36,3 +37,6 @@ npm install
 npm start
 
 4 Open index.html in browser    
+=======
+# Online_Banking
+>>>>>>> 42c6ec952673360816ec8c666cc75e847020af9f
