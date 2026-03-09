@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Online Banking System</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<h1>Online Banking System</h1>
+
+<div id="loginBox">
+
+<h2>Login</h2>
+
+<input id="username" placeholder="Username">
+
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+
+<div id="dashboard" style="display:none">
+
+<h2>Dashboard</h2>
+
+<button onclick="getBalance()">Check Balance</button>
+
+<button onclick="showTransfer()">Transfer Money</button>
+
+<p id="balance"></p>
+
+</div>
+
+
+<div id="transferBox" style="display:none">
+
+<h3>Transfer Money</h3>
+
+<input id="receiver" placeholder="Receiver Username">
+
+<input id="amount" placeholder="Amount">
+
+<button onclick="transfer()">Send</button>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
