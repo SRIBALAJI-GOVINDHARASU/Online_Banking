@@ -1,127 +1,113 @@
-const express = require("express");
+/**
+ * Routes Module
+ * RESTful API endpoints for Online Banking System
+ * Implements proper separation of concerns and design patterns
+ */
+
+const express = require('express');
 const router = express.Router();
+const { AuthMiddleware, ValidationMiddleware } = require('./middleware');
+const {
+  UserController,
+  AccountController,
+  TransactionController,
+  AdminController
+} = require('./controllers');
 
-const User = require("./userModel");
-const Transaction = require("./transactionModel");
+// ==================== USER ROUTES ====================
 
+/**
+ * POST /api/register
+ * Public endpoint for user registration
+ */
+router.post('/register', UserController.register);
 
-/* LOGIN */
+/**
+ * POST /api/login
+ * Public endpoint for user login
+ */
+router.post('/login', UserController.login);
 
-router.post("/login", async (req, res) => {
+/**
+ * GET /api/profile
+ * Protected: Get current user profile
+ */
+router.get('/profile', AuthMiddleware.verifyToken, UserController.getProfile);
 
-  const { username, password } = req.body;
+/**
+ * POST /api/change-password
+ * Protected: Change user password
+ */
+router.post('/change-password', AuthMiddleware.verifyToken, UserController.changePassword);
 
-  try {
+// ==================== ACCOUNT ROUTES ====================
 
-    const user = await User.findOne({ username, password });
+/**
+ * GET /api/accounts
+ * Protected: Get all accounts for current user
+ */
+router.get('/accounts', AuthMiddleware.verifyToken, AccountController.getAccounts);
 
-    if (user) {
+/**
+ * GET /api/accounts/:accountId
+ * Protected: Get specific account details
+ */
+router.get('/accounts/:accountId', AuthMiddleware.verifyToken, AccountController.getAccount);
 
-      res.json({
-        success: true,
-        message: "Login Successful",
-        user: user
-      });
+/**
+ * POST /api/accounts
+ * Protected: Create new account
+ */
+router.post('/accounts', AuthMiddleware.verifyToken, AccountController.createAccount);
 
-    } else {
+// ==================== TRANSACTION ROUTES ====================
 
-      res.json({
-        success: false,
-        message: "Invalid Username or Password"
-      });
+/**
+ * POST /api/transfer
+ * Protected: Create fund transfer
+ */
+router.post('/transfer', AuthMiddleware.verifyToken, TransactionController.transfer);
 
-    }
+/**
+ * GET /api/transactions/:accountId
+ * Protected: Get transaction history for account
+ */
+router.get('/transactions/:accountId', AuthMiddleware.verifyToken, TransactionController.getTransactionHistory);
 
-  } catch (error) {
-    res.json({ error: error.message });
-  }
+/**
+ * GET /api/transactions/details/:transactionId
+ * Protected: Get transaction details with integrity verification
+ */
+router.get('/transactions/details/:transactionId', AuthMiddleware.verifyToken, TransactionController.getTransaction);
 
-});
+// ==================== ADMIN ROUTES ====================
 
+/**
+ * GET /api/admin/users
+ * Protected: Admin only - Get all users
+ */
+router.get('/admin/users', AuthMiddleware.verifyToken, AuthMiddleware.authorize('ADMIN'), AdminController.getAllUsers);
 
-/* CHECK BALANCE */
+/**
+ * GET /api/admin/audit-trail
+ * Protected: Admin only - Get audit trail logs
+ */
+router.get('/admin/audit-trail', AuthMiddleware.verifyToken, AuthMiddleware.authorize('ADMIN'), AdminController.getAuditTrail);
 
-router.get("/balance/:username", async (req, res) => {
+/**
+ * GET /api/admin/statistics
+ * Protected: Admin only - Get system statistics
+ */
+router.get('/admin/statistics', AuthMiddleware.verifyToken, AuthMiddleware.authorize('ADMIN'), AdminController.getStatistics);
 
-  try {
+// ==================== HEALTH CHECK ====================
 
-    const user = await User.findOne({
-      username: req.params.username
-    });
-
-    if (!user) {
-      return res.json({ message: "User Not Found" });
-    }
-
-    res.json({
-      username: user.username,
-      balance: user.balance
-    });
-
-  } catch (error) {
-    res.json({ error: error.message });
-  }
-
-});
-
-
-/* TRANSFER MONEY */
-
-router.post("/transfer", async (req, res) => {
-
-  const { fromUser, toUser, amount } = req.body;
-
-  try {
-
-    const sender = await User.findOne({ username: fromUser });
-    const receiver = await User.findOne({ username: toUser });
-
-    if (!sender || !receiver) {
-      return res.json({ message: "User not found" });
-    }
-
-    if (sender.balance < amount) {
-      return res.json({ message: "Insufficient Balance" });
-    }
-
-    sender.balance -= amount;
-    receiver.balance += amount;
-
-    await sender.save();
-    await receiver.save();
-
-    await Transaction.create({
-      fromUser,
-      toUser,
-      amount
-    });
-
-    res.json({
-      success: true,
-      message: "Transfer Successful"
-    });
-
-  } catch (error) {
-    res.json({ error: error.message });
-  }
-
-});
-
-
-/* TRANSACTION HISTORY */
-
-router.get("/transactions", async (req, res) => {
-
-  try {
-
-    const list = await Transaction.find();
-
-    res.json(list);
-
-  } catch (error) {
-    res.json({ error: error.message });
-  }
-
+/**
+ * GET /api/health
+ * Public: Health check endpoint
+ */
+router.get('/health', (req, res) => {
+  res.json({ status: 'Online Banking System is running', timestamp: new Date() });
 });
 
 module.exports = router;
